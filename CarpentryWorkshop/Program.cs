@@ -1,6 +1,10 @@
-using WoodworkingWorkshop.Forms;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using Serilog;
 using Unity;
 using Unity.Lifetime;
+using Unity.Microsoft.Logging;
+using WoodworkingWorkshop.Data;
 using WoodworkingWorkshop.Forms;
 using WoodworkingWorkshop.Repositories;
 using WoodworkingWorkshop.Repositories.Implementations;
@@ -19,11 +23,29 @@ namespace WoodworkingWorkshop
         private static IUnityContainer CreateContainer()
         {
             var container = new UnityContainer();
-            container.RegisterType<IEmployeeRepository, EmployeeRepository>(new TransientLifetimeManager());
-            container.RegisterType<IProductRepository, ProductRepository>(new TransientLifetimeManager());
+
+            // 1. Настройка логгера
+            var configuration = new ConfigurationBuilder()
+                .AddJsonFile("appsettings.json")
+                .Build();
+
+            var loggerFactory = new LoggerFactory()
+                .AddSerilog(new LoggerConfiguration()
+                    .ReadFrom.Configuration(configuration)
+                    .CreateLogger());
+
+            container.AddExtension(new LoggingExtension(loggerFactory));
+
+            // 2. Регистрация DataContext
+            container.RegisterType<DataContext>(new TransientLifetimeManager());
+
+            // 3. Регистрация репозиториев
             container.RegisterType<IMaterialRepository, MaterialRepository>(new TransientLifetimeManager());
+            container.RegisterType<IProductRepository, ProductRepository>(new TransientLifetimeManager());
+            container.RegisterType<IEmployeeRepository, EmployeeRepository>(new TransientLifetimeManager());
             container.RegisterType<IOrderRepository, OrderRepository>(new TransientLifetimeManager());
             container.RegisterType<IMaterialUsageRepository, MaterialUsageRepository>(new TransientLifetimeManager());
+
             return container;
         }
     }
