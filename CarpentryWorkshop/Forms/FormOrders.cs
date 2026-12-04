@@ -1,8 +1,7 @@
-﻿using System;
+﻿using WoodworkingWorkshop.Forms;
+using System;
 using System.Windows.Forms;
 using Unity;
-using WoodworkingWorkshop.Entities;
-using WoodworkingWorkshop.Forms;
 using WoodworkingWorkshop.Repositories;
 
 namespace WoodworkingWorkshop.Forms
@@ -22,7 +21,7 @@ namespace WoodworkingWorkshop.Forms
         private void FormOrders_Load(object sender, EventArgs e) => LoadList();
         private void buttonAdd_Click(object sender, EventArgs e) { _container.Resolve<FormOrder>().ShowDialog(); LoadList(); }
 
-       
+
         private void InitializeComponent()
         {
             dataGridViewData = new DataGridView();
