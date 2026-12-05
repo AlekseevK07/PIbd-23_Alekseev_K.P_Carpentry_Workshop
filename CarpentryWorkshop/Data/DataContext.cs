@@ -78,7 +78,9 @@ namespace WoodworkingWorkshop.Data
                         break;
 
                     case EntityState.Modified:
-                        message = $" ИЗМЕНЕНА запись в {entityName}: {GetEntityInfo(entry)}";
+                        message = $"" +
+                            $"" +
+                            $" ИЗМЕНЕНА запись в {entityName}: {GetEntityInfo(entry)}";
                         LogModifiedProperties(entry, entityName);
                         break;
 
