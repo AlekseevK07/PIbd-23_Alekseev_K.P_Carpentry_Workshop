@@ -1,12 +1,13 @@
-﻿using System.Collections.Generic;
-using System.Linq;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System.Collections.Generic;
+using System.Linq;
 using WoodworkingWorkshop.Data;
 using WoodworkingWorkshop.Entities;
 
 namespace WoodworkingWorkshop.Repositories.Implementations
 {
-    internal class ProductRepository : IProductRepository
+    public class ProductRepository : IProductRepository
     {
         private readonly DataContext _context;
         private readonly ILogger<ProductRepository> _logger;
@@ -20,7 +21,8 @@ namespace WoodworkingWorkshop.Repositories.Implementations
         public IEnumerable<Product> ReadProducts()
         {
             _logger.LogInformation("Получение всех изделий");
-            return _context.Products.ToList();
+            _context.ChangeTracker.Clear();
+            return _context.Products.AsNoTracking().ToList();
         }
 
         public Product ReadProductById(int id)

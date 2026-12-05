@@ -63,6 +63,7 @@ namespace WoodworkingWorkshop.Forms
                 if (_id.HasValue) _repository.UpdateMaterial(material);
                 else _repository.CreateMaterial(material);
 
+                this.DialogResult = DialogResult.OK;
                 Close();
             }
             catch (Exception ex) { MessageBox.Show(ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error); }

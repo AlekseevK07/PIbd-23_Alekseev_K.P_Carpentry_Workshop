@@ -1,54 +1,110 @@
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Serilog;
+using System;
+using System.Windows.Forms;
 using Unity;
-using Unity.Lifetime;
-using Unity.Microsoft.Logging;
 using WoodworkingWorkshop.Data;
 using WoodworkingWorkshop.Forms;
-using WoodworkingWorkshop.Reports;
+using WoodworkingWorkshop.Logging;
 using WoodworkingWorkshop.Repositories;
 using WoodworkingWorkshop.Repositories.Implementations;
+using WoodworkingWorkshop.Reports;
 
 namespace WoodworkingWorkshop
 {
-    internal static class Program
+    static class Program
     {
         [STAThread]
         static void Main()
         {
-            ApplicationConfiguration.Initialize();
-            Application.Run(CreateContainer().Resolve<FormMain>());
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+
+            var container = CreateContainer();
+            Application.Run(container.Resolve<FormMain>());
         }
 
         private static IUnityContainer CreateContainer()
         {
             var container = new UnityContainer();
 
-            // 1. Настройка логгера
-            var configuration = new ConfigurationBuilder()
-                .AddJsonFile("appsettings.json")
-                .Build();
+            // 1. ЛОГГИРОВАНИЕ
+            var loggerFactory = LoggerFactory.Create(builder =>
+            {
+                builder.AddConsole();
+                builder.AddProvider(new SimpleFileLoggerProvider("Logs/workshop_log.txt"));
+                builder.SetMinimumLevel(LogLevel.Information);
+            });
 
-            var loggerFactory = new LoggerFactory()
-                .AddSerilog(new LoggerConfiguration()
-                    .ReadFrom.Configuration(configuration)
-                    .CreateLogger());
+            container.RegisterInstance(loggerFactory);
 
-            container.AddExtension(new LoggingExtension(loggerFactory));
+            // Логгеры для всех классов
+            container.RegisterInstance(loggerFactory.CreateLogger<DataContext>());
+            container.RegisterInstance(loggerFactory.CreateLogger<FormMain>());
+            container.RegisterInstance(loggerFactory.CreateLogger<FormMaterials>());
+            container.RegisterInstance(loggerFactory.CreateLogger<FormEmployees>());
+            container.RegisterInstance(loggerFactory.CreateLogger<FormOrders>());
+            container.RegisterInstance(loggerFactory.CreateLogger<FormProducts>());
+            container.RegisterInstance(loggerFactory.CreateLogger<FormMaterialUsages>());
+            container.RegisterInstance(loggerFactory.CreateLogger<DocReport>());
+            container.RegisterInstance(loggerFactory.CreateLogger<TableReport>());
+            container.RegisterInstance(loggerFactory.CreateLogger<ChartReport>());
+            container.RegisterInstance(loggerFactory.CreateLogger<MaterialRepository>());
+            container.RegisterInstance(loggerFactory.CreateLogger<EmployeeRepository>());
+            container.RegisterInstance(loggerFactory.CreateLogger<OrderRepository>());
+            container.RegisterInstance(loggerFactory.CreateLogger<ProductRepository>());
+            container.RegisterInstance(loggerFactory.CreateLogger<MaterialUsageRepository>());
 
-            // 2. Регистрация DataContext
-            container.RegisterType<DataContext>(new TransientLifetimeManager());
+            // 2. DATACONTEXT
+            container.RegisterFactory<DataContext>(c =>
+                new DataContext(c.Resolve<ILogger<DataContext>>()));
 
-            // 3. Регистрация репозиториев
-            container.RegisterType<IMaterialRepository, MaterialRepository>(new TransientLifetimeManager());
-            container.RegisterType<IProductRepository, ProductRepository>(new TransientLifetimeManager());
-            container.RegisterType<IEmployeeRepository, EmployeeRepository>(new TransientLifetimeManager());
-            container.RegisterType<IOrderRepository, OrderRepository>(new TransientLifetimeManager());
-            container.RegisterType<IMaterialUsageRepository, MaterialUsageRepository>(new TransientLifetimeManager());
+            // 3. РЕПОЗИТОРИИ (регистрируем через интерфейсы!)
+            container.RegisterFactory<IMaterialRepository>(c =>
+                new MaterialRepository(
+                    c.Resolve<DataContext>(),
+                    c.Resolve<ILogger<MaterialRepository>>()
+                ));
+
+            container.RegisterFactory<IEmployeeRepository>(c =>
+                new EmployeeRepository(
+                    c.Resolve<DataContext>(),
+                    c.Resolve<ILogger<EmployeeRepository>>()
+                ));
+
+            container.RegisterFactory<IOrderRepository>(c =>
+                new OrderRepository(
+                    c.Resolve<DataContext>(),
+                    c.Resolve<ILogger<OrderRepository>>()
+                ));
+
+            container.RegisterFactory<IProductRepository>(c =>
+                new ProductRepository(
+                    c.Resolve<DataContext>(),
+                    c.Resolve<ILogger<ProductRepository>>()
+                ));
+
+            container.RegisterFactory<IMaterialUsageRepository>(c =>
+                new MaterialUsageRepository(
+                    c.Resolve<DataContext>(),
+                    c.Resolve<ILogger<MaterialUsageRepository>>()
+                ));
+
+            // 4. ОТЧЁТЫ
             container.RegisterType<DocReport>();
             container.RegisterType<TableReport>();
             container.RegisterType<ChartReport>();
+
+            // 5. ФОРМЫ
+            container.RegisterType<FormMain>();
+            container.RegisterType<FormDirectoryReport>();
+            container.RegisterType<FormTableReport>();
+            container.RegisterType<FormChartReport>();
+            container.RegisterType<FormMaterials>();
+            container.RegisterType<FormEmployees>();
+            container.RegisterType<FormOrders>();
+            container.RegisterType<FormProducts>();
+            container.RegisterType<FormMaterialUsages>();
+
             return container;
         }
     }

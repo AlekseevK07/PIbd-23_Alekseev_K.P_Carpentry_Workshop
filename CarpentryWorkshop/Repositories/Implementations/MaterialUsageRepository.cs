@@ -8,7 +8,7 @@ using WoodworkingWorkshop.Entities;
 
 namespace WoodworkingWorkshop.Repositories.Implementations
 {
-    internal class MaterialUsageRepository : IMaterialUsageRepository
+    public class MaterialUsageRepository : IMaterialUsageRepository
     {
         private readonly DataContext _context;
         private readonly ILogger<MaterialUsageRepository> _logger;

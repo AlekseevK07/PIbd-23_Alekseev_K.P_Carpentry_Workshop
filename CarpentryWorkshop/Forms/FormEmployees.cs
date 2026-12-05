@@ -49,8 +49,13 @@ namespace WoodworkingWorkshop.Forms
             LoadList();
         }
 
-        private void LoadList() => dataGridViewData.DataSource = _repository.ReadEmployees();
-
+        private void LoadList()
+        {
+            var data = _repository.ReadEmployees().ToList();
+            dataGridViewData.DataSource = null;
+            dataGridViewData.DataSource = data;
+            dataGridViewData.Refresh();
+        }
         private bool TryGetIdentifierFromSelectedRow(out int id)
         {
             id = 0;

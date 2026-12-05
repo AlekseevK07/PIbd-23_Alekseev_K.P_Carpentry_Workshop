@@ -1,13 +1,14 @@
-﻿using System.Collections.Generic;
-using System.Linq;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System.Collections.Generic;
+using System.Linq;
 using WoodworkingWorkshop.Data;
 using WoodworkingWorkshop.Entities;
 using WoodworkingWorkshop.Entities.Enums;
 
 namespace WoodworkingWorkshop.Repositories.Implementations
 {
-    internal class EmployeeRepository : IEmployeeRepository
+    public class EmployeeRepository : IEmployeeRepository
     {
         private readonly DataContext _context;
         private readonly ILogger<EmployeeRepository> _logger;
@@ -21,7 +22,8 @@ namespace WoodworkingWorkshop.Repositories.Implementations
         public IEnumerable<Employee> ReadEmployees()
         {
             _logger.LogInformation("Получение всех работников");
-            return _context.Employees.ToList();
+            _context.ChangeTracker.Clear();
+            return _context.Employees.AsNoTracking().ToList();
         }
 
         public Employee ReadEmployeeById(int id)
