@@ -6,6 +6,7 @@ using Unity.Lifetime;
 using Unity.Microsoft.Logging;
 using WoodworkingWorkshop.Data;
 using WoodworkingWorkshop.Forms;
+using WoodworkingWorkshop.Reports;
 using WoodworkingWorkshop.Repositories;
 using WoodworkingWorkshop.Repositories.Implementations;
 
@@ -45,7 +46,9 @@ namespace WoodworkingWorkshop
             container.RegisterType<IEmployeeRepository, EmployeeRepository>(new TransientLifetimeManager());
             container.RegisterType<IOrderRepository, OrderRepository>(new TransientLifetimeManager());
             container.RegisterType<IMaterialUsageRepository, MaterialUsageRepository>(new TransientLifetimeManager());
-
+            container.RegisterType<DocReport>();
+            container.RegisterType<TableReport>();
+            container.RegisterType<ChartReport>();
             return container;
         }
     }

@@ -30,12 +30,16 @@ namespace WoodworkingWorkshop.Forms
             операцииToolStripMenuItem = new ToolStripMenuItem();
             заказыToolStripMenuItem = new ToolStripMenuItem();
             расходМатериаловToolStripMenuItem = new ToolStripMenuItem();
+            отчетыToolStripMenuItem = new ToolStripMenuItem();
+            отчетWordToolStripMenuItem = new ToolStripMenuItem();
+            отчетExcelToolStripMenuItem = new ToolStripMenuItem();
+            отчетPDFToolStripMenuItem = new ToolStripMenuItem();
             menuStrip1.SuspendLayout();
             SuspendLayout();
             // 
             // menuStrip1
             // 
-            menuStrip1.Items.AddRange(new ToolStripItem[] { справочникиToolStripMenuItem, операцииToolStripMenuItem });
+            menuStrip1.Items.AddRange(new ToolStripItem[] { справочникиToolStripMenuItem, операцииToolStripMenuItem, отчетыToolStripMenuItem });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
             menuStrip1.Size = new Size(538, 24);
@@ -91,6 +95,34 @@ namespace WoodworkingWorkshop.Forms
             расходМатериаловToolStripMenuItem.Text = "Расход Материалов";
             расходМатериаловToolStripMenuItem.Click += расходМатериаловToolStripMenuItem_Click;
             // 
+            // отчетыToolStripMenuItem
+            // 
+            отчетыToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { отчетWordToolStripMenuItem, отчетExcelToolStripMenuItem, отчетPDFToolStripMenuItem });
+            отчетыToolStripMenuItem.Name = "отчетыToolStripMenuItem";
+            отчетыToolStripMenuItem.Size = new Size(60, 20);
+            отчетыToolStripMenuItem.Text = "Отчеты";
+            // 
+            // отчетWordToolStripMenuItem
+            // 
+            отчетWordToolStripMenuItem.Name = "отчетWordToolStripMenuItem";
+            отчетWordToolStripMenuItem.Size = new Size(180, 22);
+            отчетWordToolStripMenuItem.Text = "Отчет Word";
+            отчетWordToolStripMenuItem.Click += отчетWordToolStripMenuItem_Click;
+            // 
+            // отчетExcelToolStripMenuItem
+            // 
+            отчетExcelToolStripMenuItem.Name = "отчетExcelToolStripMenuItem";
+            отчетExcelToolStripMenuItem.Size = new Size(180, 22);
+            отчетExcelToolStripMenuItem.Text = "Отчет Excel";
+            отчетExcelToolStripMenuItem.Click += отчетExcelToolStripMenuItem_Click;
+            // 
+            // отчетPDFToolStripMenuItem
+            // 
+            отчетPDFToolStripMenuItem.Name = "отчетPDFToolStripMenuItem";
+            отчетPDFToolStripMenuItem.Size = new Size(180, 22);
+            отчетPDFToolStripMenuItem.Text = "Отчет PDF";
+            отчетPDFToolStripMenuItem.Click += отчетPDFToolStripMenuItem_Click;
+            // 
             // FormMain
             // 
             ClientSize = new Size(538, 476);
@@ -118,6 +150,10 @@ namespace WoodworkingWorkshop.Forms
         private ToolStripMenuItem работникиToolStripMenuItem;
         private ToolStripMenuItem операцииToolStripMenuItem;
         private ToolStripMenuItem заказыToolStripMenuItem;
+        private ToolStripMenuItem отчетыToolStripMenuItem;
+        private ToolStripMenuItem отчетWordToolStripMenuItem;
+        private ToolStripMenuItem отчетExcelToolStripMenuItem;
+        private ToolStripMenuItem отчетPDFToolStripMenuItem;
         private ToolStripMenuItem расходМатериаловToolStripMenuItem;
 
         private void изделияToolStripMenuItem_Click(object sender, EventArgs e)
@@ -138,6 +174,21 @@ namespace WoodworkingWorkshop.Forms
         private void расходМатериаловToolStripMenuItem_Click(object sender, EventArgs e)
         {
             _container.Resolve<FormMaterialUsages>().ShowDialog();
+        }
+
+        private void отчетWordToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            _container.Resolve<FormDirectoryReport>().ShowDialog();
+        }
+
+        private void отчетExcelToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            _container.Resolve<FormTableReport>().ShowDialog();
+        }
+
+        private void отчетPDFToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            _container.Resolve<FormChartReport>().ShowDialog();
         }
     }
 }
