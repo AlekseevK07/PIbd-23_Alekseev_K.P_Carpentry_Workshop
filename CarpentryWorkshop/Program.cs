@@ -53,6 +53,7 @@ namespace WoodworkingWorkshop
             container.RegisterInstance(loggerFactory.CreateLogger<OrderRepository>());
             container.RegisterInstance(loggerFactory.CreateLogger<ProductRepository>());
             container.RegisterInstance(loggerFactory.CreateLogger<MaterialUsageRepository>());
+            container.RegisterInstance(loggerFactory.CreateLogger<FormTableReport>());
 
             // 2. DATACONTEXT
             container.RegisterFactory<DataContext>(c =>

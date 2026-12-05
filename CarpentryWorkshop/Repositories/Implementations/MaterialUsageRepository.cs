@@ -35,7 +35,7 @@ namespace WoodworkingWorkshop.Repositories.Implementations
             return query.AsNoTracking().ToList();
         }
 
-        // ✅ ЯВНАЯ ТРАНЗАКЦИЯ С ROLLBACK
+       
         public void CreateMaterialUsage(MaterialUsage materialUsage)
         {
             _logger.LogInformation("Начало транзакции создания расхода материалов");
@@ -47,34 +47,33 @@ namespace WoodworkingWorkshop.Repositories.Implementations
             {
                 
                 _context.MaterialUsages.Add(materialUsage);
-                _context.SaveChanges();  
+                _context.SaveChanges();
 
-                
+
                 foreach (var item in materialUsage.MaterialUsageItems)
                 {
-                    // Привязываем позицию к расходу (если ещё не привязана)
-                    if (item.MaterialUsageId == 0)
-                        item.MaterialUsageId = materialUsage.Id;
+                    // Обнуляем Id на всякий случай
+                    if (item.Id != 0)
+                    {
+                        var prop = item.GetType().GetProperty(nameof(MaterialUsageItem.Id));
+                        prop?.SetValue(item, 0);
+                    }
 
+                    // Отвязываем навигационные свойства
+                    item.Material = null;
+                    item.MaterialUsage = null;
+
+                    item.MaterialUsageId = materialUsage.Id;
                     _context.MaterialUsageItems.Add(item);
 
-                    // Находим материал в БД
                     var material = _context.Materials.Find(item.MaterialId);
                     if (material == null)
-                        throw new Exception($"Материал с Id={item.MaterialId} не найден в справочнике");
+                        throw new Exception($"Материал с Id={item.MaterialId} не найден");
 
-                    // Проверяем остаток
-                    if (material.QuantityInStock < item.Count)
-                        throw new Exception(
-                            $"Недостаточно материала '{material.Name}'. " +
-                            $"Остаток на складе: {material.QuantityInStock}, требуется: {item.Count}");
-
-                    // Списываем со склада
                     material.DecreaseStock(item.Count);
-                    _logger.LogInformation($"Списано {item.Count} ед. материала '{material.Name}'");
                 }
 
-                
+
                 _context.SaveChanges();
 
                 
