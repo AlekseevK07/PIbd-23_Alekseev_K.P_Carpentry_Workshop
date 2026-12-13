@@ -47,6 +47,7 @@ namespace WoodworkingWorkshop.Forms
 
                 if (_id.HasValue) _repository.UpdateProduct(product);
                 else _repository.CreateProduct(product);
+                this.DialogResult = DialogResult.OK;
                 Close();
             }
             catch (Exception ex) { MessageBox.Show(ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error); }
@@ -131,6 +132,10 @@ namespace WoodworkingWorkshop.Forms
 
         }
 
-        private void buttonCancel_Click(object sender, EventArgs e) => Close();
+        private void buttonCancel_Click(object sender, EventArgs e)
+        {
+            this.DialogResult = DialogResult.Cancel;  // ← ДОБАВИТЬ
+            Close();
+        }
     }
 }

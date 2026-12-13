@@ -42,9 +42,9 @@ namespace WoodworkingWorkshop.Forms
 
                 // 3. Создаем список с одним элементом
                 var items = new List<MaterialUsageItem>
-        {
-            MaterialUsageItem.CreateElement(0, matId, count)
-        };
+                {
+                    MaterialUsageItem.CreateElement(matId, count)
+                };
 
                 // 4. Создаем расход и сохраняем
                 var usage = MaterialUsage.CreateOperation(0, empId, items);
@@ -52,7 +52,17 @@ namespace WoodworkingWorkshop.Forms
 
                 Close();
             }
-            catch (Exception ex) { MessageBox.Show(ex.Message); }
+            catch (Exception ex)
+            {
+                string fullError = ex.Message;
+                if (ex.InnerException != null)
+                    fullError += "\n\nInner: " + ex.InnerException.Message;
+                if (ex.InnerException?.InnerException != null)
+                    fullError += "\n\nDetails: " + ex.InnerException.InnerException.Message;
+
+                MessageBox.Show(fullError, "Ошибка сохранения",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
         private void InitializeComponent()
         {

@@ -8,7 +8,7 @@ using WoodworkingWorkshop.Entities.Enums;
 
 namespace WoodworkingWorkshop.Repositories.Implementations
 {
-    internal class MaterialRepository : IMaterialRepository
+    public class MaterialRepository : IMaterialRepository
     {
         private readonly DataContext _context;
         private readonly ILogger<MaterialRepository> _logger;
@@ -22,7 +22,9 @@ namespace WoodworkingWorkshop.Repositories.Implementations
         public IEnumerable<Material> ReadMaterials()
         {
             _logger.LogInformation("Получение всех материалов");
-            return _context.Materials.ToList();
+            
+            _context.ChangeTracker.Clear();
+            return _context.Materials.AsNoTracking().ToList();
         }
 
         public Material ReadMaterialById(int id)

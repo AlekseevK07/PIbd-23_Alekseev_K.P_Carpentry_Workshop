@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace WoodworkingWorkshop.Repositories.Implementations
 {
-    internal class OrderRepository : IOrderRepository
+    public class OrderRepository : IOrderRepository
     {
         private readonly DataContext _context;
         private readonly ILogger<OrderRepository> _logger;

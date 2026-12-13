@@ -8,6 +8,7 @@ namespace WoodworkingWorkshop.Entities
         public MaterialUsageItem() { }
 
         [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; internal set; }
 
         [ForeignKey("MaterialUsage")] // <-- Указываем EF, что это внешний ключ
@@ -21,12 +22,12 @@ namespace WoodworkingWorkshop.Entities
 
         public double Count { get; internal set; }
 
-        
-        public static MaterialUsageItem CreateElement(int id, int materialId, double count)
+
+        public static MaterialUsageItem CreateElement(int materialId, double count)
         {
             return new MaterialUsageItem
             {
-                Id = id,
+                Id = 0, 
                 MaterialId = materialId,
                 Count = count
             };
