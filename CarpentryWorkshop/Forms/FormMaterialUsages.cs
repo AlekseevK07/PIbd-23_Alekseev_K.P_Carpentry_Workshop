@@ -44,7 +44,30 @@ namespace WoodworkingWorkshop.Forms
             LoadList();
         }
 
-        private void LoadList() => dataGridViewData.DataSource = _repository.ReadMaterialUsages();
+        private void LoadList()
+        {
+            dataGridViewData.DataSource = _repository.ReadMaterialUsages().ToList();
+
+            // 1. Скрываем технические колонки, которые не нужны
+            if (dataGridViewData.Columns["Id"] != null) dataGridViewData.Columns["Id"].Visible = false;
+            if (dataGridViewData.Columns["EmployeeId"] != null) dataGridViewData.Columns["EmployeeId"].Visible = false;
+            if (dataGridViewData.Columns["Employee"] != null) dataGridViewData.Columns["Employee"].Visible = false;
+            if (dataGridViewData.Columns["MaterialUsageItems"] != null) dataGridViewData.Columns["MaterialUsageItems"].Visible = false;
+
+            // 2. Настраиваем колонку с ФИО сотрудника
+            if (dataGridViewData.Columns["EmployeeFullName"] != null)
+            {
+                dataGridViewData.Columns["EmployeeFullName"].HeaderText = "Сотрудник";
+                dataGridViewData.Columns["EmployeeFullName"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            }
+
+            // 3. Настраиваем колонку с материалами
+            if (dataGridViewData.Columns["MaterialsSummary"] != null)
+            {
+                dataGridViewData.Columns["MaterialsSummary"].HeaderText = "Материалы";
+                dataGridViewData.Columns["MaterialsSummary"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            }
+        }
 
         private bool TryGetIdentifierFromSelectedRow(out int id)
         {

@@ -21,6 +21,7 @@ namespace WoodworkingWorkshop.Forms
         private void FormOrders_Load(object sender, EventArgs e) => LoadList();
         private void buttonAdd_Click(object sender, EventArgs e) { _container.Resolve<FormOrder>().ShowDialog(); LoadList(); }
 
+
         private void InitializeComponent()
         {
             dataGridViewData = new DataGridView();
@@ -72,7 +73,31 @@ namespace WoodworkingWorkshop.Forms
 
         }
 
-        private void LoadList() => dataGridViewData.DataSource = _repository.ReadOrders();
+        private void LoadList()
+        {
+            dataGridViewData.DataSource = _repository.ReadOrders().ToList();
+
+            // Скрываем технические колонки и объекты
+            if (dataGridViewData.Columns["Id"] != null) dataGridViewData.Columns["Id"].Visible = false;
+            if (dataGridViewData.Columns["ProductId"] != null) dataGridViewData.Columns["ProductId"].Visible = false;
+            if (dataGridViewData.Columns["EmployeeId"] != null) dataGridViewData.Columns["EmployeeId"].Visible = false;
+            if (dataGridViewData.Columns["Product"] != null) dataGridViewData.Columns["Product"].Visible = false;
+            if (dataGridViewData.Columns["Employee"] != null) dataGridViewData.Columns["Employee"].Visible = false;
+
+            // Настраиваем красивые заголовки для новых колонок
+            if (dataGridViewData.Columns["ProductName"] != null)
+                dataGridViewData.Columns["ProductName"].HeaderText = "Изделие";
+
+            if (dataGridViewData.Columns["EmployeeName"] != null)
+                dataGridViewData.Columns["EmployeeName"].HeaderText = "Сотрудник";
+
+            if (dataGridViewData.Columns["OrderDate"] != null)
+                dataGridViewData.Columns["OrderDate"].HeaderText = "Дата заказа";
+
+            if (dataGridViewData.Columns["Quantity"] != null)
+                dataGridViewData.Columns["Quantity"].HeaderText = "Количество";
+        }
+
         private DataGridView dataGridViewData;
         private Panel panel1;
         private Button buttonAdd;

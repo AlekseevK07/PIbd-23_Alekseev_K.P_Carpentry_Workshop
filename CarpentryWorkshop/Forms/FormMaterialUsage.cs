@@ -29,22 +29,31 @@ namespace WoodworkingWorkshop.Forms
         {
             try
             {
-                if (comboBoxEmployee.SelectedIndex < 0 || dataGridViewData.Rows.Count < 1)
-                    throw new Exception("Имеются незаполненные поля");
+                // 1. Берем ID сотрудника
+                int empId = (int)comboBoxEmployee.SelectedValue!;
 
-                var items = new List<MaterialUsageItem>();
-                foreach (DataGridViewRow row in dataGridViewData.Rows)
-                {
-                    if (row.Cells["ColumnMaterial"].Value == null || row.Cells["ColumnCount"].Value == null) continue;
-                    items.Add(MaterialUsageItem.CreateElement(0, Convert.ToInt32(row.Cells["ColumnMaterial"].Value), Convert.ToDouble(row.Cells["ColumnCount"].Value)));
-                }
+                // 2. Берем первую строку из таблицы
+                var row = dataGridViewData.Rows[0];
+                if (row.Cells["ColumnMaterial"].Value == null || row.Cells["ColumnCount"].Value == null)
+                    throw new Exception("Заполните материал и количество");
 
-                _repository.CreateMaterialUsage(MaterialUsage.CreateOperation(0, (int)comboBoxEmployee.SelectedValue!, items));
+                int matId = Convert.ToInt32(row.Cells["ColumnMaterial"].Value);
+                double count = Convert.ToDouble(row.Cells["ColumnCount"].Value);
+
+                // 3. Создаем список с одним элементом
+                var items = new List<MaterialUsageItem>
+        {
+            MaterialUsageItem.CreateElement(0, matId, count)
+        };
+
+                // 4. Создаем расход и сохраняем
+                var usage = MaterialUsage.CreateOperation(0, empId, items);
+                _repository.CreateMaterialUsage(usage);
+
                 Close();
             }
-            catch (Exception ex) { MessageBox.Show(ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+            catch (Exception ex) { MessageBox.Show(ex.Message); }
         }
-
         private void InitializeComponent()
         {
             label1 = new Label();
@@ -53,7 +62,7 @@ namespace WoodworkingWorkshop.Forms
             buttonSave = new Button();
             buttonCancel = new Button();
             ColumnMaterial = new DataGridViewComboBoxColumn();
-            ColumnCount = new DataGridViewComboBoxColumn();
+            ColumnCount = new DataGridViewTextBoxColumn();
             ((System.ComponentModel.ISupportInitialize)dataGridViewData).BeginInit();
             SuspendLayout();
             // 
@@ -116,7 +125,6 @@ namespace WoodworkingWorkshop.Forms
             ColumnCount.HeaderText = "Количество ";
             ColumnCount.Name = "ColumnCount";
             ColumnCount.Resizable = DataGridViewTriState.True;
-            ColumnCount.SortMode = DataGridViewColumnSortMode.Automatic;
             // 
             // FormMaterialUsage
             // 
@@ -145,8 +153,8 @@ namespace WoodworkingWorkshop.Forms
         private ComboBox comboBoxEmployee;
         private DataGridView dataGridViewData;
         private Button buttonSave;
-        private Button buttonCancel;
         private DataGridViewComboBoxColumn ColumnMaterial;
-        private DataGridViewComboBoxColumn ColumnCount;
+        private DataGridViewTextBoxColumn ColumnCount;
+        private Button buttonCancel;
     }
 }
